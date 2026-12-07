@@ -2,102 +2,126 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AR Heritage | Hội An xưa và nay</title>
 
-    <title>Quét di sản | AR Heritage</title>
+<script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
 
-    <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+<style>
+* {
+    box-sizing: border-box;
+}
 
-    <style>
-        * {
-            box-sizing: border-box;
-        }
+body {
+    margin: 0;
+    background: #123d33;
+    color: white;
+    font-family: system-ui, sans-serif;
+    overflow: hidden;
+}
 
-        body {
-            margin: 0;
-            background: #123d33;
-            color: white;
-            font-family: Arial, sans-serif;
-            overflow: hidden;
-        }
+#stage {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+}
 
-        #stage {
-            position: fixed;
-            inset: 0;
-            overflow: hidden;
-        }
+#stage a-scene {
+    width: 100%;
+    height: 100%;
+}
 
-        #panel {
-            position: fixed;
-            z-index: 10000;
-            top: 12px;
-            left: 12px;
-            right: 12px;
-            padding: 16px;
-            background: rgba(18, 61, 51, 0.95);
-            border-radius: 16px;
-        }
+#panel {
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    padding: 16px;
+    z-index: 10000;
+    background: #123d33ed;
+    border-radius: 15px;
+}
 
-        a {
-            color: #f8df9f;
-        }
+a {
+    color: #f8df9f;
+}
 
-        button {
-            border: none;
-            border-radius: 10px;
-            padding: 12px 18px;
-            background: #f8df9f;
-            color: #123d33;
-            font-weight: bold;
-            font-size: 15px;
-            cursor: pointer;
-        }
+button {
+    border: none;
+    padding: 12px 16px;
+    border-radius: 10px;
+    background: #f8df9f;
+    color: #123d33;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+}
 
-        #status {
-            line-height: 1.5;
-        }
+#controls {
+    position: fixed;
+    bottom: 24px;
+    left: 12px;
+    right: 12px;
+    z-index: 10000;
+    background: #123d33ed;
+    border-radius: 15px;
+    padding: 16px;
+    text-align: center;
+}
 
-        #fullscreen {
-            position: fixed;
-            inset: 0;
-            z-index: 20000;
-            background: #080808;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 16px;
-        }
+input[type="range"] {
+    width: 100%;
+    accent-color: #f8df9f;
+    margin: 15px 0;
+}
 
-        #fullscreen[hidden] {
-            display: none;
-        }
+#compare {
+    position: fixed;
+    inset: 0;
+    background: #102e26;
+    z-index: 20000;
+    padding: 20px;
+    overflow: auto;
+    text-align: center;
+}
 
-        #fullscreen h2 {
-            text-align: center;
-            color: #f8df9f;
-            margin: 10px 0;
-        }
+[hidden] {
+    display: none !important;
+}
 
-        #fullImage {
-            width: 100%;
-            flex: 1;
-            min-height: 0;
-            object-fit: contain;
-        }
+h1 {
+    color: #f8df9f;
+    font-size: 24px;
+}
 
-        #fullscreen p {
-            text-align: center;
-            color: #dddddd;
-        }
+.images {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 30px 0;
+}
 
-        #closeFull {
-            margin-bottom: env(safe-area-inset-bottom, 0px);
-        }
-    </style>
+.photo {
+    min-width: 0;
+    background: #20483b;
+    padding: 8px;
+    border-radius: 12px;
+}
+
+.photo img {
+    width: 100%;
+    height: 45vh;
+    object-fit: contain;
+    border-radius: 8px;
+}
+
+.photo h3 {
+    color: #f8df9f;
+    font-size: 16px;
+}
+</style>
 </head>
 
 <body>
@@ -109,198 +133,256 @@
     · <strong>AR Heritage</strong>
 
     <p id="status">
-        Bật camera và hướng vào ảnh di sản.
+        Khám phá Chùa Cầu Hội An qua công nghệ AR.
     </p>
 
     <button id="start">Bật camera</button>
-
-    <button id="showFull" hidden>
-        Xem ảnh toàn màn hình
-    </button>
 </div>
 
-<div id="fullscreen" hidden>
-    <h2>DI SẢN QUA THỜI GIAN</h2>
+<!-- Điều khiển ảnh AR -->
+<div id="controls" hidden>
 
-    <img id="fullImage"
-         src="assets/reconstruction.jpg"
-         alt="Hình ảnh di sản trong quá khứ">
+    <strong>So sánh quá khứ và hiện tại</strong>
 
-    <p>Khám phá hình ảnh di sản trong quá khứ</p>
+    <p>
+        Độ hiển thị ảnh xưa:
+        <span id="percent">100%</span>
+    </p>
 
-    <button id="closeFull">
-        Quay lại chế độ AR
+    <input type="range"
+           id="opacity"
+           min="0"
+           max="100"
+           value="100">
+
+    <button id="compareBtn">
+        So sánh hai ảnh
     </button>
+
+</div>
+
+<!-- Giao diện so sánh song song -->
+<div id="compare" hidden>
+
+    <h1>HỘI AN XƯA VÀ NAY</h1>
+    <p>Khám phá sự thay đổi của di sản qua thời gian.</p>
+
+    <div class="images">
+
+        <div class="photo">
+            <h3>Ngày xưa</h3>
+            <img src="assets/reconstruction.jpg"
+                 alt="Chùa Cầu trong quá khứ">
+        </div>
+
+        <div class="photo">
+            <h3>Ngày nay</h3>
+            <img src="assets/target.jpg"
+                 alt="Chùa Cầu hiện tại">
+        </div>
+
+    </div>
+
+    <button id="backAR">
+        ← Quay lại chế độ AR
+    </button>
+
 </div>
 
 <script>
-    const statusEl = document.getElementById("status");
-    const start = document.getElementById("start");
-    const stage = document.getElementById("stage");
-    const fullscreen = document.getElementById("fullscreen");
-    const showFull = document.getElementById("showFull");
 
-    let firstDetection = true;
+const statusEl = document.getElementById("status");
+const start = document.getElementById("start");
+const controls = document.getElementById("controls");
+const compare = document.getElementById("compare");
+const opacity = document.getElementById("opacity");
 
-    function loadImage(src) {
-        return new Promise((resolve, reject) => {
-            const img = new Image();
+let overlay = null;
 
-            img.onload = () => resolve(img);
-            img.onerror = () => reject(
-                new Error("Không tải được ảnh: " + src)
-            );
+// Đọc kích thước ảnh thực tế
+function loadImage(src) {
+    return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(
+            new Error("Không tải được ảnh: " + src)
+        );
+        img.src = src;
+    });
+}
 
-            img.src = src;
-        });
+// Điều chỉnh độ trong suốt của ảnh AR
+opacity.addEventListener("input", () => {
+
+    document.getElementById("percent").textContent =
+        opacity.value + "%";
+
+    if (overlay) {
+        overlay.setAttribute(
+            "material",
+            "opacity",
+            Number(opacity.value) / 100
+        );
     }
 
-    showFull.onclick = () => {
-        fullscreen.hidden = false;
-    };
+});
 
-    document.getElementById("closeFull").onclick = () => {
-        fullscreen.hidden = true;
-    };
+// Mở chế độ so sánh
+document.getElementById("compareBtn").onclick = () => {
+    compare.hidden = false;
+};
 
-    start.onclick = async () => {
+// Quay lại AR
+document.getElementById("backAR").onclick = () => {
+    compare.hidden = true;
+};
 
-        start.disabled = true;
+// Khởi động camera và MindAR
+start.onclick = async () => {
 
-        try {
-            if (!window.isSecureContext) {
-                throw new Error("Hãy mở website bằng HTTPS.");
-            }
+    start.disabled = true;
 
-            if (!navigator.mediaDevices?.getUserMedia) {
-                throw new Error("Trình duyệt không hỗ trợ camera.");
-            }
+    try {
 
-            if (!window.AFRAME ||
-                !AFRAME.components["mindar-image"]) {
-                throw new Error("Không tải được thư viện AR.");
-            }
-
-            const res = await fetch("./targets.mind", {
-                method: "HEAD",
-                cache: "no-store"
-            });
-
-            if (!res.ok) {
-                throw new Error("Không tìm thấy targets.mind.");
-            }
-
-            statusEl.textContent = "Đang tải dữ liệu AR...";
-
-            const target = await loadImage("assets/target.jpg");
-
-            const image = await loadImage(
-                "assets/reconstruction.jpg"
-            );
-
-            // Tự động tính tỷ lệ ảnh
-            const targetRatio =
-                target.naturalHeight / target.naturalWidth;
-
-            const imageRatio =
-                image.naturalHeight / image.naturalWidth;
-
-            const width = Math.min(
-                1, targetRatio / imageRatio
-            );
-
-            const height = width * imageRatio;
-
-            const scene = document.createElement("a-scene");
-
-            scene.setAttribute("embedded", "");
-
-            scene.setAttribute(
-                "mindar-image",
-                "imageTargetSrc: ./targets.mind; uiScanning: no;"
-            );
-
-            scene.setAttribute(
-                "vr-mode-ui", "enabled: false"
-            );
-
-            scene.setAttribute(
-                "device-orientation-permission-ui",
-                "enabled: false"
-            );
-
-            scene.setAttribute(
-                "renderer", "colorManagement: true"
-            );
-
-            scene.innerHTML = `
-                <a-assets>
-                    <img id="rebuild"
-                         src="assets/reconstruction.jpg">
-                </a-assets>
-
-                <a-camera
-                    position="0 0 0"
-                    look-controls="enabled: false">
-                </a-camera>
-
-                <a-entity id="anchor"
-                          mindar-image-target="targetIndex: 0">
-
-                    <a-image
-                        src="#rebuild"
-                        width="${width}"
-                        height="${height}"
-                        position="0 0 0.01"
-                        material="shader: flat">
-                    </a-image>
-
-                </a-entity>
-            `;
-
-            scene.addEventListener("arReady", () => {
-                statusEl.textContent =
-                    "Hướng camera vào ảnh di sản.";
-            });
-
-            scene.addEventListener("arError", () => {
-                statusEl.textContent =
-                    "Không thể khởi động AR. Hãy tải lại trang.";
-            });
-
-            const anchor = scene.querySelector("#anchor");
-
-            anchor.addEventListener("targetFound", () => {
-
-                statusEl.textContent =
-                    "Đã nhận diện di sản thành công!";
-
-                showFull.hidden = false;
-
-                // Tự động mở ảnh đầy đủ ở lần quét đầu tiên
-                if (firstDetection) {
-                    fullscreen.hidden = false;
-                    firstDetection = false;
-                }
-            });
-
-            anchor.addEventListener("targetLost", () => {
-                statusEl.textContent =
-                    "Hãy hướng camera lại vào ảnh di sản.";
-            });
-
-            stage.appendChild(scene);
-
-            start.hidden = true;
-
-        } catch (error) {
-
-            statusEl.textContent = error.message;
-            start.disabled = false;
-
+        if (!window.isSecureContext) {
+            throw new Error("Website cần sử dụng HTTPS.");
         }
-    };
-</script>
 
+        if (!navigator.mediaDevices?.getUserMedia) {
+            throw new Error("Trình duyệt không hỗ trợ camera.");
+        }
+
+        if (!window.AFRAME ||
+            !AFRAME.components["mindar-image"]) {
+            throw new Error("Không tải được thư viện AR.");
+        }
+
+        const response = await fetch("./targets.mind", {
+            method: "HEAD",
+            cache: "no-store"
+        });
+
+        if (!response.ok) {
+            throw new Error("Không tìm thấy targets.mind.");
+        }
+
+        statusEl.textContent = "Đang khởi động camera...";
+
+        const target = await loadImage("assets/target.jpg");
+        const history = await loadImage(
+            "assets/reconstruction.jpg"
+        );
+
+        // Tính kích thước để ảnh không bị kéo méo
+        const targetRatio =
+            target.naturalHeight / target.naturalWidth;
+
+        const historyRatio =
+            history.naturalHeight / history.naturalWidth;
+
+        const width = Math.min(
+            1, targetRatio / historyRatio
+        );
+
+        const height = width * historyRatio;
+
+        const scene = document.createElement("a-scene");
+
+        scene.setAttribute("embedded", "");
+
+        scene.setAttribute(
+            "mindar-image",
+            "imageTargetSrc: ./targets.mind; uiScanning: no;"
+        );
+
+        scene.setAttribute(
+            "vr-mode-ui", "enabled: false"
+        );
+
+        scene.setAttribute(
+            "device-orientation-permission-ui",
+            "enabled: false"
+        );
+
+        scene.setAttribute(
+            "renderer", "colorManagement: true"
+        );
+
+        scene.innerHTML = `
+
+            <a-assets>
+                <img id="historyImage"
+                     src="assets/reconstruction.jpg">
+            </a-assets>
+
+            <a-camera
+                position="0 0 0"
+                look-controls="enabled: false">
+            </a-camera>
+
+            <a-entity
+                id="anchor"
+                mindar-image-target="targetIndex: 0">
+
+                <a-image
+                    id="overlay"
+                    src="#historyImage"
+                    width="${width}"
+                    height="${height}"
+                    position="0 0 0.01"
+                    material="shader: flat;
+                              transparent: true;
+                              opacity: 1;
+                              depthWrite: false">
+                </a-image>
+
+            </a-entity>
+
+        `;
+
+        overlay = scene.querySelector("#overlay");
+
+        scene.addEventListener("arReady", () => {
+            statusEl.textContent =
+                "Hướng camera vào ảnh Chùa Cầu.";
+        });
+
+        scene.addEventListener("arError", () => {
+            statusEl.textContent =
+                "Không thể khởi động AR. Hãy tải lại trang.";
+        });
+
+        const anchor = scene.querySelector("#anchor");
+
+        anchor.addEventListener("targetFound", () => {
+
+            statusEl.textContent =
+                "Đã nhận diện Chùa Cầu thành công!";
+
+            controls.hidden = false;
+
+        });
+
+        anchor.addEventListener("targetLost", () => {
+
+            statusEl.textContent =
+                "Hướng camera lại vào ảnh Chùa Cầu.";
+
+        });
+
+        document.getElementById("stage").appendChild(scene);
+
+        start.hidden = true;
+
+    } catch (error) {
+
+        statusEl.textContent = error.message;
+        start.disabled = false;
+
+    }
+
+};
+
+</script>
 </body>
 </html>
