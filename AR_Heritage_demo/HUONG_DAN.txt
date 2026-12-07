@@ -1,0 +1,14 @@
+AR HERITAGE - DEMO HỌC TẬP
+1. Giải nén thư mục. Mở index.html để xem giao diện và câu đố.
+2. Vào https://hiukim.github.io/mind-ar-js-doc/tools/compile/ trên máy tính.
+   Chọn assets/target.jpg (chỉ một ảnh), Start, Download. Lưu file targets.mind cạnh index.html và ar.html.
+3. Dùng VS Code Live Server hoặc terminal tại thư mục: python -m http.server 8000
+   Mở http://localhost:8000 trên máy tính để thử camera. Không mở ar.html bằng file://.
+4. Muốn thử bằng điện thoại: cần host HTTPS (ví dụ GitHub Pages). Chỉ đăng tài liệu bạn có quyền sử dụng.
+   Tạo repository chứa các file, Settings > Pages > Deploy from a branch > main > /(root) > Save.
+   Mở URL HTTPS mà GitHub cấp. Mở ảnh target.jpg trên màn hình khác hoặc in ra, rồi quét.
+5. Kiểm tra trước buổi thuyết trình; nếu nhận diện yếu, tăng ánh sáng, giảm phản chiếu, thử in ảnh.
+
+Lưu ý: file targets.mind CHƯA được tạo, cần thực hiện bước 2. Camera và tracking chưa được kiểm thử trên thiết bị thật. Đây là AR nhận diện ảnh và phủ lớp ảnh 2D phục dựng, không phải mô hình 3D tương tác hay AR định vị ngoài trời.
+Thư viện: MindAR 1.2.5, A-Frame 1.5.0, tải qua CDN. Tài liệu: https://hiukim.github.io/mind-ar-js-doc/quick-start/overview/
+Ảnh mục tiêu: tư liệu Người Hà Nội (do nhóm cung cấp); ảnh phục dựng: Tuổi Trẻ (do nhóm cung cấp), theo nguồn đã trao đổi. Cần đối chiếu nguồn và quyền sử dụng trước khi đưa lên web công khai. Nếu không được phép, thay bằng ảnh có giấy phép phù hợp và biên dịch lại targets.mind.
